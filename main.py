@@ -2,6 +2,7 @@
 # Lets the user add, list, update, and remove PC parts from the command line.
 # Parts are saved to a CSV file so they persist between runs, and the program
 # reads key actions aloud using text-to-speech.
+
 import pyttsx3
 import csv
 
@@ -29,7 +30,7 @@ def readParts():
         with open(FILE_NAME, "r", newline="") as file:
             reader = csv.reader(file)
             for line in reader:
-                # Skip blank or incomplete rows so they can't crash listParts
+                # Skip blank or incomplete rows so users can't crash listParts
                 if len(line) >= 3:
                     my_parts.append(line)
     except FileNotFoundError:
@@ -182,7 +183,7 @@ def main():
         entry = input("Enter in a command: ").strip().lower()
 
         # Run the function that matches the command
-        match entry.lower():
+        match entry:
             #Added shortened alternatives for faster testing.
             case "add" | "a":
                 addParts(my_pc_parts)
@@ -195,6 +196,7 @@ def main():
 
             case "remove" | "r":
                 removeParts(my_pc_parts)
+
             case "exit" | "e":
                 speak("GoodBye!")
                 print("GoodBye!")
