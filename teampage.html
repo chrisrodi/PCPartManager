@@ -2,97 +2,60 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>PCPartManager Team</title>
-    <style>
-        h1 {
-            color: blue;
-        }
-        h2 {
-            color: blue;
-        }
-        body {
-            font-family: arial, sans-serif;
-        }
-        .member {
-            overflow: auto;
-            margin-bottom: 30px;
-        }
-        .memberImage {
-            float: left;
-            padding-right: 15px;
-            width: 200px;
-            height: 200px;
-            object-fit: cover;
-        }
-        .introP {
-            font-size: 16pt;
-        }
-        .majorP {
-            color: red;
-        }
-        #banner {
-            background-color: blue;
-            color: white;
-            text-align: center;
-            font-size: 32pt;
-            font-weight: bold;
-            padding: 20px;
-            margin-bottom: 20px;
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Meet the team | Team 6</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div id="banner">Team 6</div>
-    <h1>Meet the PCPartManager Team!</h1>
+    <main>
+        <a href="index.html">← Back to cover</a>
+        <h1>Meet the team</h1>
 
-    <div class="member" id="Christian">
-        <h2>Christian</h2>
-        <img class="memberImage" src="assets/christian.jpeg">
-        <p class="introP">My name is Christian Rodriguez. This is my senior year at Stockton University.</p>
-        <p class="majorP">My major is Computer Information Systems.</p>
-        <p>My favorite website is:
-            <a href="https://checkonchris.com/">checkonchris</a>
-        </p>
-    </div>
+        <!-- Each summary is a name. Clicking it opens the details below. -->
+        <details name="members">
+            <summary>Christian Rodriguez</summary>
+            <img src="assets/christian.jpeg" alt="Photo of Christian Rodriguez">
+            <h2>About me</h2>
+            <p>My name is Christian Rodriguez. This is my senior year at Stockton University.</p>
+            <p>My major is Computer Information Systems.</p>
+            <p>Favorite website: checkonchris</p>
+        </details>
 
-    <div class="member" id="Garsen">
-        <h2>Garsen</h2>
-        <img class="memberImage" src="assets/garsen.jpg">
-        <p class="introP">My Name is Garsen Noel. I am a student from Stockton University.</p>
-        <p class="majorP">My major is Computer Information Systems.</p>
-        <p>My favorite website is: 
-            <a href="https://onefootball.com/en/home">OneFootball</a>
-        </p>
-    </div>
+        <details name="members">
+            <summary>Garsen Noel</summary>
+            <img src="assets/garsen.jpg" alt="Photo of Garsen Noel">
+            <h2>About me</h2>
+            <p>My name is Garsen Noel. I am a student at Stockton University.</p>
+            <p>My major is Computer Information Systems.</p>
+            <p>Favorite website: OneFootball</p>
+        </details>
 
-    <div class="member" id="Dylan">
-        <h2>Dylan</h2>
-        <img class="memberImage" src="assets/image0.jpg">
-        <p class="introP">My name is Dylan Fein. This is my sophmore year at Stockton University.</p>
-        <p class="majorP">My major is Computer Information Systems.</p>
-        <p>My favorite website is:
-            <a href="#">https://humanornot.so</a>
-        </p>
-    </div>
+        <details name="members">
+            <summary>Dylan Fein</summary>
+            <img src="assets/image0.jpg" alt="Photo of Dylan Fein">
+            <h2>About me</h2>
+            <p>My name is Dylan Fein. This is my sophomore year at Stockton University.</p>
+            <p>My major is Computer Information Systems.</p>
+            <p>Favorite website: humanornot.so</p>
+        </details>
 
-    <div class="member" id="Cristian">
-        <h2>Cristian</h2>
-        <img class="memberImage" src="assets/cristianB.jpg">
-        <p class="introP">My name is Cristian. </p>
-        <p class="majorP">My major is Computer Information Systems. This is my Junior year at Stockton University.</p>
-        <p>My favorite website is:
-            <a href="https://robinhood.com/">Robinhood Investing</a>
-        </p>
-    </div>
+        <details name="members">
+            <summary>Cristian</summary>
+            <img src="assets/cristianB.jpg" alt="Photo of Cristian">
+            <h2>About me</h2>
+            <p>My name is Cristian. This is my junior year at Stockton University.</p>
+            <p>My major is Computer Information Systems.</p>
+            <p>Favorite website: Robinhood Investing</p>
+        </details>
 
-    <div class="member" id="Muhammad">
-    <h2>Muhammad</h2>
-        <img class="memberImage" src="assets/muhammadpic.jpeg">
-        <p class="introP">My name is Muhammad Ansari. This is my senior year at Stockton University.</p>
-        <p class="majorP">My major is Computer Information Systems.</p>
-        <p>My favorite website is:
-            <a href="#">https://neal.fun</a>
-        </p>
-    </div>
+        <details name="members">
+            <summary>Muhammad Ansari</summary>
+            <img src="assets/muhammadpic.jpeg" alt="Photo of Muhammad Ansari">
+            <h2>About me</h2>
+            <p>My name is Muhammad Ansari. This is my senior year at Stockton University.</p>
+            <p>My major is Computer Information Systems.</p>
+            <p>Favorite website: neal.fun</p>
+        </details>
+    </main>
 </body>
 </html>
