@@ -1,37 +1,23 @@
 # A PC part manager (GUI version).
-# Works the same way as finalConsole/mainConsole.py, but uses tkinter buttons
-# instead of typed commands. Parts are saved to the same SQLite database.
-#
-# This file only has the button functionality. The UI design (windows,
-# buttons, text boxes, list) gets added in the "UI DESIGN GOES HERE" section.
-
-import pyttsx3
+# Uses the same SQLite database as the console version.
 import os
 import sqlite3
+import math
 import tkinter as tk
 from tkinter import messagebox
+import pyttsx3
 
-# Text-to-speech engine shared by the whole program
 engine = pyttsx3.init()
-
-# SQL database where the parts list is stored (same one the console uses)
 PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DB_NAME = os.path.join(PROJECT_DIR, "partDatabase.db")
+DB_NAME = os.path.join(PROJECT_DIR, 'partDatabase.db')
 
-
-# ---- SQL storage (uses the same database as console version for better continuity during A/B testing) ----
+# ---- SQL storage ----
 def getConnection():
-    # Open the database and make sure the parts table exists
     conn = sqlite3.connect(DB_NAME)
-    conn.execute("""
-        CREATE TABLE IF NOT EXISTS parts (
-            id       INTEGER PRIMARY KEY AUTOINCREMENT,
-            category TEXT    NOT NULL,
-            name     TEXT    NOT NULL,
-            cost     REAL    NOT NULL,
-            quantity INTEGER NOT NULL
-        )
-    """)
+    conn.execute('''CREATE TABLE IF NOT EXISTS parts (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        category TEXT NOT NULL, name TEXT NOT NULL,
+        cost REAL NOT NULL, quantity INTEGER NOT NULL)''')
     return conn
 
 def speak(words):
@@ -39,125 +25,93 @@ def speak(words):
     engine.runAndWait()
 
 def insertPart(category, name, cost, quantity):
-    # Add a new part to the database and return its id
     with getConnection() as conn:
-        cursor = conn.execute(
-            "INSERT INTO parts (category, name, cost, quantity) VALUES (?, ?, ?, ?)",
-            (category, name, cost, quantity),
-        )
+        cursor = conn.execute('INSERT INTO parts (category, name, cost, quantity) VALUES (?, ?, ?, ?)', (category, name, cost, quantity))
         part_id = cursor.lastrowid
     conn.close()
     return part_id
 
 def readParts():
-    # Load every saved part. Each row is [id, category, name, cost, quantity]
     with getConnection() as conn:
-        rows = conn.execute(
-            "SELECT id, category, name, cost, quantity FROM parts ORDER BY id"
-        ).fetchall()
+        rows = conn.execute('SELECT id, category, name, cost, quantity FROM parts ORDER BY id').fetchall()
     conn.close()
     return [list(row) for row in rows]
 
 def updatePart(part_id, category, name, cost, quantity):
-    # Overwrite an existing part in the database
     with getConnection() as conn:
-        conn.execute(
-            "UPDATE parts SET category = ?, name = ?, cost = ?, quantity = ? WHERE id = ?",
-            (category, name, cost, quantity, part_id),
-        )
+        conn.execute('UPDATE parts SET category = ?, name = ?, cost = ?, quantity = ? WHERE id = ?', (category, name, cost, quantity, part_id))
     conn.close()
 
 def deletePart(part_id):
-    # Remove a part from the database
     with getConnection() as conn:
-        conn.execute("DELETE FROM parts WHERE id = ?", (part_id,))
+        conn.execute('DELETE FROM parts WHERE id = ?', (part_id,))
     conn.close()
-
 
 # ---- Window and shared data ----
 window = tk.Tk()
-window.title("PC Part Manager")
-
-# All parts, loaded from the database
+window.title('PC Part Manager')
+window.geometry('720x420')
 my_pc_parts = readParts()
-
-# Position (0, 1, 2...) of the part the user clicked in the list, or None
 selected_index = None
-
-# Values typed into the text boxes. Connect each text box to one of these
-# with textvariable=, e.g. tk.Entry(window, textvariable=category_text)
 category_text = tk.StringVar()
 name_text = tk.StringVar()
 cost_text = tk.StringVar()
 quantity_text = tk.StringVar()
 
-
 # ---- Helpers ----
 def getFormValues():
-    # Read and check the text boxes.
-    # Returns (category, name, cost, quantity), or None if something is wrong.
     category = category_text.get().strip()
     name = name_text.get().strip()
-
-    if category == "" or name == "":
-        messagebox.showerror("Error", "Category and name cannot be blank.")
+    if not category or not name:
+        messagebox.showerror('Error', 'Category and name cannot be blank.')
         return None
-
-    # Allow an optional leading "$" (e.g., "$199.99")
     try:
-        cost = float(cost_text.get().strip().lstrip("$"))
+        cost = float(cost_text.get().strip().lstrip('$'))
     except ValueError:
         cost = -1
-    if cost < 0 or cost == float("inf"):
-        messagebox.showerror("Error", "Cost must be a non-negative number (e.g., 199 or 199.99).")
+    if not math.isfinite(cost) or cost < 0:
+        messagebox.showerror('Error', 'Cost must be a non-negative number.')
         return None
-
     try:
         quantity = int(quantity_text.get().strip())
     except ValueError:
         quantity = -1
-    if quantity < 0:
-        messagebox.showerror("Error", "Quantity must be a whole number of at least 0.")
+    if quantity < 0 or quantity > 2**63-1:
+        messagebox.showerror('Error', 'Quantity must be a valid non-negative whole number.')
         return None
-
     return category, name, cost, quantity
 
 def clearForm():
-    # Empty the text boxes and forget the selected part
-    #made global so GUI can also see the selected index
     global selected_index
     selected_index = None
-    category_text.set("")
-    name_text.set("")
-    cost_text.set("")
-    quantity_text.set("")
+    category_text.set('')
+    name_text.set('')
+    cost_text.set('')
+    quantity_text.set('')
+    part_list.selection_clear(0, tk.END)
 
 def getPartLines():
-    # Each part as one line of text, numbered like the console's list
     lines = []
-    i = 1
-    for part_id, category, name, cost, quantity in my_pc_parts:
-        lines.append(f"{i}. [{category}] {name} | Cost: ${cost:.2f} | Qty: {quantity}")
-        i = i + 1
+    for i, (part_id, category, name, cost, quantity) in enumerate(my_pc_parts, 1):
+        lines.append(f'{i}. [{category}] {name} | Cost: ${cost:.2f} | Qty: {quantity}')
     return lines
 
 def refreshPartList():
-    # Called after every change so the list on screen stays up to date.
-    # Garsen you can fill in this function when the UI comes through :)
-    pass
-
+    # Rebuild the listbox after a database change.
+    part_list.delete(0, tk.END)
+    for line in getPartLines():
+        part_list.insert(tk.END, line)
+    if selected_index is not None:
+        part_list.selection_set(selected_index)
 
 # ---- Button functions ----
 def selectPart(index):
-    # Call this when the user clicks a part in the list (index starts at 0).
-    # Fills the text boxes with that part so it can be updated or removed.
     global selected_index
-    #made it global so the GUI using tkinker can see the selected index.
     selected_index = index
     part_id, category, name, cost, quantity = my_pc_parts[index]
     category_text.set(category)
     name_text.set(name)
-    cost_text.set(f"{cost:.2f}")
+    cost_text.set(f'{cost:.2f}')
     quantity_text.set(str(quantity))
 
 def addButton():
@@ -165,66 +119,89 @@ def addButton():
     if values is None:
         return
     category, name, cost, quantity = values
-
     part_id = insertPart(category, name, cost, quantity)
     my_pc_parts.append([part_id, category, name, cost, quantity])
     clearForm()
     refreshPartList()
-    speak(f"{name} was added")
+    speak(f'{name} was added')
 
 def updateButton():
     if selected_index is None:
-        messagebox.showerror("Error", "Select a part to update.")
+        messagebox.showerror('Error', 'Select a part to update.')
         return
     values = getFormValues()
     if values is None:
         return
     category, name, cost, quantity = values
-
-    # Keep the same database id
     part_id = my_pc_parts[selected_index][0]
     updatePart(part_id, category, name, cost, quantity)
     my_pc_parts[selected_index] = [part_id, category, name, cost, quantity]
     refreshPartList()
-    speak(f"{name} was updated")
+    speak(f'{name} was updated')
 
 def removeButton():
     if selected_index is None:
-        messagebox.showerror("Error", "Select a part to remove.")
+        messagebox.showerror('Error', 'Select a part to remove.')
         return
-
-    my_part = my_pc_parts.pop(selected_index)
+    my_part = my_pc_parts[selected_index]
     deletePart(my_part[0])
+    my_pc_parts.pop(selected_index)
     clearForm()
     refreshPartList()
-    speak(f"{my_part[2]} was removed")
+    speak(f'{my_part[2]} was removed')
 
 def listButton():
-    # Reload the parts from the database and show them
     global my_pc_parts
     my_pc_parts = readParts()
     clearForm()
     refreshPartList()
-    speak("Listing all Parts")
+    speak('Listing all Parts')
 
 def exitButton():
-    speak("GoodBye!")
+    speak('GoodBye!')
     window.destroy()
 
-
 # ---- UI DESIGN HERE ----
+# Basic labels and text boxes.
+form = tk.Frame(window)
+form.pack(fill='x', padx=15, pady=10)
+form.columnconfigure(1, weight=1)
+for row, (label, variable) in enumerate([
+    ('Category:', category_text), ('Component Name:', name_text),
+    ('Cost:', cost_text), ('Quantity:', quantity_text)
+]):
+    tk.Label(form, text=label).grid(row=row, column=0, sticky='w', padx=5, pady=4)
+    tk.Entry(form, textvariable=variable).grid(row=row, column=1, sticky='ew', padx=5, pady=4)
 
-#   tk.Button(window, text="Add", command=addButton).pack() that stuff
+# Buttons connected to the existing functions.
+buttons = tk.Frame(window)
+buttons.pack(pady=5)
+for label, command in [('Add', addButton), ('Update', updateButton),
+                       ('Remove', removeButton), ('List', listButton), ('Clear', clearForm)]:
+    tk.Button(buttons, text=label, command=command, width=10).pack(side='left', padx=4)
 
+# Listbox with a scrollbar.
+list_frame = tk.Frame(window)
+list_frame.pack(fill='both', expand=True, padx=15, pady=10)
+scrollbar = tk.Scrollbar(list_frame)
+scrollbar.pack(side='right', fill='y')
+part_list = tk.Listbox(list_frame, yscrollcommand=scrollbar.set, exportselection=False)
+part_list.pack(side='left', fill='both', expand=True)
+scrollbar.config(command=part_list.yview)
+
+def onPartSelected(event):
+    selection = part_list.curselection()
+    if selection:
+        selectPart(selection[0])
+
+part_list.bind('<<ListboxSelect>>', onPartSelected)
+tk.Button(window, text='Exit', command=exitButton, width=10).pack(pady=(0, 10))
 
 def main():
     refreshPartList()
-    window.protocol("WM_DELETE_WINDOW", exitButton)
-    # Added lambda so it calls pyttsx3 AFTER the window fully opens
-    window.after(300, lambda: speak("PC Part Manager"))
+    window.protocol('WM_DELETE_WINDOW', exitButton)
+    window.after(300, lambda: speak('PC Part Manager'))
     window.mainloop()
 
-
-# Only start the program when this file is run directly (not when imported)
 if __name__ == '__main__':
     main()
