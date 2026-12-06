@@ -1,0 +1,57 @@
+body {
+    margin: 0;
+    background: #10221e;
+    color: white;
+    font-family: Arial, sans-serif;
+    line-height: 1.5;
+}
+
+main {
+    max-width: 700px;
+    margin: auto;
+    padding: 32px 20px;
+}
+
+.cover {
+    text-align: center;
+}
+
+.cover img {
+    width: 100%;
+    max-width: 420px;
+}
+
+h1, a {
+    color: #c5f382;
+}
+
+.button {
+    display: inline-block;
+    background: #c5f382;
+    color: #10221e;
+    padding: 10px 20px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+/* Each member has a card that opens when you click their name. */
+details {
+    margin-bottom: 12px;
+    padding: 16px;
+    background: white;
+    color: #202824;
+    border-radius: 8px;
+}
+
+summary {
+    cursor: pointer;
+    font-weight: bold;
+}
+
+details img {
+    width: 200px;
+    max-width: 100%;
+    margin-top: 16px;
+    border-radius: 6px;
+}
