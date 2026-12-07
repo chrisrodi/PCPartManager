@@ -17,6 +17,9 @@ engine = pyttsx3.init()
 PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB_NAME = os.path.join(PROJECT_DIR, "partDatabase.db")
 
+# Largest whole number SQL can store in an INTEGER column
+MAX_QUANTITY = 2**63 - 1
+
 # ---- SQL storage ----
 def getConnection():
     # Open the database and make sure the parts table exists
@@ -119,13 +122,14 @@ def getText(prompt):
     return text
 
 def getQuantity(prompt):
-    # Keep asking until the quantity is a whole number of at least 1
+    # Keep asking until the quantity is a whole number of at least 0
     while True:
         try:
             quantity = int(input(prompt).strip())
         except ValueError:
-            quantity = 0
-        if quantity >= 0:
+            quantity = -1
+        # Too big a number would crash when saving to the database
+        if 0 <= quantity <= MAX_QUANTITY:
             return quantity
         print("Quantity must be a whole number of at least 0.")
 
